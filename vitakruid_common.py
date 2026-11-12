@@ -119,6 +119,10 @@ def clean_text(fragment):
     return re.sub(r"\s+", " ", t).strip()
 
 
+# schema.org-waarden die "te bestellen" betekenen (zelfde lijst als de Vitalized-feed)
+LEVERBAAR = {"InStock", "LimitedAvailability", "OnlineOnly", "InStoreOnly", "PreOrder", "BackOrder"}
+
+
 def _product_ld(html):
     """Het Product-blok uit de JSON-LD, met `{"@id": …}`-verwijzingen (merk) ingevuld.
 
@@ -139,7 +143,7 @@ def _product_ld(html):
             types = types if isinstance(types, list) else [types]
             if "Product" in types:
                 k = dict(k)
-                for veld in ("brand", "manufacturer"):
+                for veld in ("brand", "manufacturer", "offers"):
                     ref = k.get(veld)
                     if isinstance(ref, dict) and set(ref) == {"@id"} and ref["@id"] in op_id:
                         k[veld] = op_id[ref["@id"]]
@@ -214,6 +218,13 @@ def parse_base(html):
         ):
             opts.append((code, clean_text(label)))
 
+    # Beschikbaarheid van het hele product (schema.org; bij een bundel ook als één onderdeel op is)
+    offers = ld.get("offers")
+    offers = offers[0] if isinstance(offers, list) and offers else offers
+    beschikbaar = None
+    if isinstance(offers, dict) and offers.get("availability"):
+        beschikbaar = str(offers["availability"]).rsplit("/", 1)[-1] in LEVERBAAR
+
     return {
         "title": ld.get("name") or "",
         "brand": brand or "Vitakruid",
@@ -224,6 +235,7 @@ def parse_base(html):
         "variant_options": opts,       # [(code, label)]
         "base_sku": ld.get("sku") or "",
         "base_ean": ld.get("gtin13") or "",
+        "beschikbaar": beschikbaar,    # None = onbekend (dan beslist de maat)
     }
 
 
@@ -272,6 +284,8 @@ def parse_variant(session, code):
     return {
         "code": code, "sku": sku, "ean": ean, "zindex": zindex, "price": price,
         "image": img, "samenstelling": samenstelling, "dosering": dosering,
+        # Een uitverkochte maat krijgt van Vitakruid een "Houd mij op de hoogte"-blok mee
+        "available": not (j.get("out_of_stock_template") or "").strip(),
     }
 
 
@@ -313,6 +327,7 @@ def _variant_uit_vorige(code, label, oud):
         "image": images[0] if images else "",
         "samenstelling": oud.get("samenstelling", ""), "dosering": oud.get("dosering", ""),
         "label": label or oud.get("option1", ""), "overgenomen": True,
+        "available": (oud.get("available") or "true").strip().lower() != "false",
     }
 
 
@@ -356,6 +371,7 @@ def scrape_products(session, slugs, vorige=None, max_overname=MAX_OVERNAME):
                           f"feed, maat valt weg: {base['title'][:40]} {label}")
             if v and v["price"] is not None:
                 v.setdefault("label", label)
+                v["available"] = v.get("available", True) and base.get("beschikbaar") is not False
                 variants.append(v)
             time.sleep(REQUEST_DELAY)
         if not variants:

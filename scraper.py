@@ -10,6 +10,7 @@ Bewust GEEN beschrijving/Body HTML: die wordt in de shop door de AI-pipeline
 Output: vitakruid_feed.xml
 """
 
+import os
 import time
 import xml.etree.ElementTree as ET
 from xml.dom import minidom
@@ -35,9 +36,25 @@ def build_xml(products):
             add("sku", v["sku"])
             add("barcode", v["ean"])
             add("price", f"{v['price']:.2f}")     # retail incl. BTW
-            add("available", "true")
+            add("available", "true" if v.get("available", True) else "false")
             add("quantity", "")
     return root
+
+
+MAX_UITVERKOCHT = 0.30
+
+
+def controleer_uitverkocht(root):
+    """Tot 12-11-2026 stond elke maat op "true", ook als Vitakruid hem uitverkocht had (3 producten
+    die dag). Nu komt de beschikbaarheid echt mee. Rem zoals bij Vitalized: normaal is ~1-2% op;
+    meer dan 30% betekent dat het lezen niet klopt, en dan blijft de vorige feed staan in plaats
+    van dat Stock Sync alles op niet-bestelbaar zet. FORCE_FEED=1 overrulet."""
+    regels = root.findall("product")
+    niet = sum(1 for e in regels if e.findtext("available") == "false")
+    print(f"🧮 {niet} van {len(regels)} maten uitverkocht bij Vitakruid")
+    if regels and niet > MAX_UITVERKOCHT * len(regels) and os.environ.get("FORCE_FEED") != "1":
+        raise SystemExit(f"❌ {niet} van {len(regels)} zouden uitverkocht worden (>30%) - feed NIET "
+                         "overschreven. Controleer de bron; forceren kan met FORCE_FEED=1.")
 
 
 def save_xml(root, filepath):
@@ -61,6 +78,7 @@ def main():
     products = list(vc.scrape_products(session, slugs, vorige=vorige))
     root = build_xml(products)
     vc.controleer_omvang(len(root.findall("product")), OUTPUT_FILE)
+    controleer_uitverkocht(root)
     import prijsrem
     print(prijsrem.verslag(prijsrem.pas_toe(root, OUTPUT_FILE)))
     save_xml(root, OUTPUT_FILE)
