@@ -1601,8 +1601,8 @@
     <quantity/>
   </product>
   <product>
-    <handle>vitamine-k-d-baby</handle>
-    <title>Vitamine K &amp; D Baby</title>
+    <handle>vitamine-k1-d3-baby</handle>
+    <title>Vitamine K1 &amp; D3 Baby</title>
     <vendor>Vitakruid</vendor>
     <sku>91800</sku>
     <barcode/>
@@ -1731,8 +1731,8 @@
     <quantity/>
   </product>
   <product>
-    <handle>baby-k</handle>
-    <title>Baby K</title>
+    <handle>vitamine-k1-baby</handle>
+    <title>Vitamine K1 Baby</title>
     <vendor>Vitakruid</vendor>
     <sku>91824</sku>
     <barcode/>
@@ -1741,8 +1741,8 @@
     <quantity/>
   </product>
   <product>
-    <handle>baby-d</handle>
-    <title>Baby D</title>
+    <handle>vitamine-d3-baby</handle>
+    <title>Vitamine D3 Baby</title>
     <vendor>Vitakruid</vendor>
     <sku>91817</sku>
     <barcode/>
