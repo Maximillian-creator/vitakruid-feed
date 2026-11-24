@@ -75,6 +75,23 @@ class Beschikbaarheid(unittest.TestCase):
         v = vc._variant_uit_vorige("91367", "", {"sku": "91367", "price": "58.90"})
         self.assertTrue(v["available"])
 
+    def test_nummers_uit_het_nieuwe_blok(self):
+        """Sinds ~18-11 is numbers_string_template leeg; de nummers staan in numbers_template."""
+        j = {"numbers_string_template": "", "variant_price_template": "<span>€ 24,90</span>",
+             "numbers_template": "<dl><dt>EAN:</dt><dd>8717438690988</dd><dt>Notificatienr.:</dt><dd>-</dd>"
+                                 "<dt>Artikelnr.:</dt><dd>90988</dd><dt>Z-index:</dt><dd>16257960</dd></dl>"}
+        with mock.patch.object(vc, "fetch", lambda *a, **k: _Antwoord(j)):
+            v = vc.parse_variant(None, "90988")
+        self.assertEqual((v["sku"], v["ean"], v["zindex"]), ("90988", "8717438690988", "16257960"))
+
+    def test_rem_op_lege_barcodes(self):
+        prods = [{"slug": "a", "title": "A", "brand": "Vitakruid",
+                  "variants": [{"sku": str(i), "ean": "87" if i >= 15 else "", "price": 10.0} for i in range(100)]}]
+        scraper.controleer_barcodes(scraper.build_xml(prods))              # 15 van 100: mag nog
+        prods[0]["variants"][20]["ean"] = ""
+        with self.assertRaises(SystemExit):
+            scraper.controleer_barcodes(scraper.build_xml(prods))          # 16 van 100: stop
+
     def test_xml_en_rem(self):
         prods = [{"slug": "a", "title": "A", "brand": "Vitakruid",
                   "variants": [{"sku": str(i), "ean": "", "price": 10.0, "available": i >= 3} for i in range(10)]}]

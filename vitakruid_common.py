@@ -270,7 +270,9 @@ def parse_variant(session, code):
         j = r.json()
     except Exception:
         return None
-    nums = clean_text(j.get("numbers_string_template", ""))
+    # Sinds ~18-11-2026 is numbers_string_template leeg en staan EAN/artikelnr/Z-index in
+    # numbers_template. Zonder terugval schreef de feed zes dagen lang 264 lege barcodes.
+    nums = clean_text(j.get("numbers_string_template") or "") or clean_text(j.get("numbers_template") or "")
     sku = (re.search(r"Artikelnr\.?\s*:\s*([0-9A-Za-z]+)", nums) or [None, code])[1]
     ean = (re.search(r"EAN\s*:\s*(\d{12,14})", nums) or [None, ""])[1]
     zindex = (re.search(r"Z-?index\s*:\s*(\d+)", nums) or [None, ""])[1]

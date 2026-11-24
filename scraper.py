@@ -57,6 +57,21 @@ def controleer_uitverkocht(root):
                          "overschreven. Controleer de bron; forceren kan met FORCE_FEED=1.")
 
 
+MAX_ZONDER_BARCODE = 0.15
+
+
+def controleer_barcodes(root):
+    """Normaal heeft ~7% geen EAN (20 van 284: de bundels en 2 losse maten). Van 18 t/m 24-11-2026
+    stonden er 264 leeg omdat Vitakruid de nummers naar een ander blok verplaatste, en niemand
+    stopte het. Meer dan 15% zonder barcode = het lezen klopt niet: vorige feed blijft staan."""
+    regels = root.findall("product")
+    leeg = sum(1 for e in regels if not (e.findtext("barcode") or "").strip())
+    print(f"🧮 {leeg} van {len(regels)} maten zonder barcode")
+    if regels and leeg > MAX_ZONDER_BARCODE * len(regels) and os.environ.get("FORCE_FEED") != "1":
+        raise SystemExit(f"❌ {leeg} van {len(regels)} maten zonder barcode (>15%) - feed NIET "
+                         "overschreven. Is het EAN-blok bij Vitakruid verplaatst? FORCE_FEED=1 forceert.")
+
+
 def save_xml(root, filepath):
     xml_str = ET.tostring(root, encoding="unicode")
     pretty = minidom.parseString(xml_str).toprettyxml(indent="  ")
@@ -79,6 +94,7 @@ def main():
     root = build_xml(products)
     vc.controleer_omvang(len(root.findall("product")), OUTPUT_FILE)
     controleer_uitverkocht(root)
+    controleer_barcodes(root)
     import prijsrem
     print(prijsrem.verslag(prijsrem.pas_toe(root, OUTPUT_FILE)))
     save_xml(root, OUTPUT_FILE)
