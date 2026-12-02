@@ -1317,7 +1317,7 @@
     <sku>zwangerschap</sku>
     <barcode/>
     <price>42.14</price>
-    <available>true</available>
+    <available>false</available>
     <quantity/>
   </product>
   <product>
@@ -2567,7 +2567,7 @@
     <sku>93675</sku>
     <barcode>8717438693675</barcode>
     <price>15.90</price>
-    <available>true</available>
+    <available>false</available>
     <quantity/>
   </product>
   <product>
@@ -2577,7 +2577,7 @@
     <sku>93514</sku>
     <barcode>8717438693514</barcode>
     <price>44.90</price>
-    <available>true</available>
+    <available>false</available>
     <quantity/>
   </product>
   <product>
@@ -2837,7 +2837,7 @@
     <sku>zwangerschap</sku>
     <barcode/>
     <price>69.64</price>
-    <available>true</available>
+    <available>false</available>
     <quantity/>
   </product>
   <product>
