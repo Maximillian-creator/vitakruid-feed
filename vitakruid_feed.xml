@@ -1217,7 +1217,7 @@
     <sku>91473</sku>
     <barcode>8717438691473</barcode>
     <price>17.90</price>
-    <available>true</available>
+    <available>false</available>
     <quantity/>
   </product>
   <product>
@@ -1227,7 +1227,7 @@
     <sku>91480</sku>
     <barcode>8717438691480</barcode>
     <price>29.90</price>
-    <available>true</available>
+    <available>false</available>
     <quantity/>
   </product>
   <product>
