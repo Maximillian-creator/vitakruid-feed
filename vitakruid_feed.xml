@@ -2307,7 +2307,7 @@
     <sku>92395</sku>
     <barcode>8717438692395</barcode>
     <price>42.90</price>
-    <available>true</available>
+    <available>false</available>
     <quantity/>
   </product>
   <product>
