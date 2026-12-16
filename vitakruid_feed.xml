@@ -487,7 +487,7 @@
     <sku>90629</sku>
     <barcode>8717438690629</barcode>
     <price>35.90</price>
-    <available>false</available>
+    <available>true</available>
     <quantity/>
   </product>
   <product>
@@ -1367,7 +1367,7 @@
     <sku>bloedsuiker</sku>
     <barcode/>
     <price>73.32</price>
-    <available>false</available>
+    <available>true</available>
     <quantity/>
   </product>
   <product>
